@@ -1,44 +1,26 @@
 "use client";
-import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, MapPin, ArrowUpRight, Phone } from "lucide-react";
+import { Mail, LucideGithub, LucideLinkedin, MapPin, ArrowUpRight, Phone } from "lucide-react";
 import { EASE } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { useT, getTArray } from "@/lib/i18n";
 
 const EMAIL = "franckbayema2@gmail.com";
 
-const links = [
-  {
-    Icon:    Mail,
-    label:   "Email",
-    display: EMAIL,
-    href:    `mailto:${EMAIL}`,
-  },
-  {
-    Icon:    Linkedin,
-    label:   "LinkedIn",
-    display: "franck-nkoma",
-    href:    "https://linkedin.com/in/franck-nkoma",
-  },
-  {
-    Icon:    Github,
-    label:   "GitHub",
-    display: "FranckBG1",
-    href:    "https://github.com/FranckBG1",
-  },
-  {
-    Icon:    Phone,
-    label:   "Téléphone",
-    display: "07 80 60 72 69",
-    href:    "tel:+33780607269",
-  },
-];
-
 export function Contact() {
-  const [sent, setSent] = useState(false);
+  const { lang } = useLanguage();
+  const t        = useT(lang);
+  const chips    = getTArray(lang, "contact_chips");
+
+  const links = [
+    { Icon: Mail,     label: lang === "fr" ? "Email"     : "Email",     display: EMAIL,               href: `mailto:${EMAIL}` },
+    { Icon: LucideLinkedin, label: "LinkedIn",                             display: "franck-nkoma",       href: "https://linkedin.com/in/franck-nkoma" },
+    { Icon: LucideGithub,  label: "GitHub",                               display: "FranckBG1",          href: "https://github.com/FranckBG1" },
+    { Icon: Phone,    label: lang === "fr" ? "Téléphone" : "Phone",       display: "07 80 60 72 69",    href: "tel:+33780607269" },
+  ];
 
   return (
     <section id="contact" className="relative py-32 md:py-44 overflow-hidden">
-      {/* Glow */}
       <div
         aria-hidden
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[160px] pointer-events-none"
@@ -47,7 +29,6 @@ export function Contact() {
 
       <div className="relative max-w-8xl mx-auto px-6">
 
-        {/* Label */}
         <motion.span
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -55,10 +36,9 @@ export function Contact() {
           viewport={{ once: true }}
           className="block text-center text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-12"
         >
-          Contact
+          {t("contact_label")}
         </motion.span>
 
-        {/* ── Split layout ── */}
         <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-start">
 
           {/* LEFT — headline */}
@@ -70,18 +50,17 @@ export function Contact() {
             className="flex flex-col gap-6"
           >
             <h2 className="text-5xl sm:text-6xl font-black text-white leading-[0.92] tracking-tight">
-              LET&apos;S BUILD<br />
-              <span className="text-gradient">SOMETHING</span><br />
-              GREAT.
+              {t("contact_title1")}<br />
+              <span className="text-gradient">{t("contact_title2")}</span><br />
+              {t("contact_title3")}
             </h2>
 
             <p className="text-slate-500 leading-relaxed max-w-sm">
-              Ouvert à un CDI, CDD ou une mission freelance. Je réponds rapidement — contacte-moi par le moyen qui te convient.
+              {t("contact_desc")}
             </p>
 
-            {/* Availability chips */}
             <div className="flex flex-wrap gap-2 text-xs font-mono">
-              {["CDI", "Remote OK", "Mobilité nationale"].map((tag) => (
+              {chips.map((tag) => (
                 <span
                   key={tag}
                   className="px-3 py-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/5 text-indigo-400"
@@ -93,7 +72,7 @@ export function Contact() {
 
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <MapPin className="w-3.5 h-3.5 text-indigo-400/60 shrink-0" />
-              Poitiers · Mobilité nationale
+              {t("contact_location")}
             </div>
           </motion.div>
 
@@ -120,10 +99,7 @@ export function Contact() {
               >
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                  style={{
-                    background: "rgba(99,102,241,0.1)",
-                    border:     "1px solid rgba(99,102,241,0.18)",
-                  }}
+                  style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.18)" }}
                 >
                   <Icon className="w-4 h-4 text-indigo-400" />
                 </div>
@@ -137,7 +113,6 @@ export function Contact() {
               </motion.a>
             ))}
 
-            {/* Main CTA */}
             <motion.a
               href={`mailto:${EMAIL}`}
               initial={{ opacity: 0, y: 12 }}
@@ -148,7 +123,7 @@ export function Contact() {
               style={{ background: "linear-gradient(135deg,#6366F1,#8B5CF6)" }}
             >
               <Mail className="w-4 h-4" />
-              Envoyer un email
+              {t("contact_cta")}
               <ArrowUpRight className="w-3.5 h-3.5" />
             </motion.a>
           </motion.div>

@@ -4,10 +4,15 @@ import { Package, Layers, Briefcase, Trophy } from "lucide-react";
 import { highlights, strengthTags } from "@/data/highlights";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { EASE } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { useT } from "@/lib/i18n";
 
 const iconMap: Record<string, React.ElementType> = { Package, Layers, Briefcase, Trophy };
 
 export function Highlights() {
+  const { lang } = useLanguage();
+  const t        = useT(lang);
+
   return (
     <section id="highlights" className="relative py-32 md:py-44 overflow-hidden">
       <div
@@ -27,11 +32,10 @@ export function Highlights() {
           className="text-center mb-16"
         >
           <span className="block text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-5">
-            Highlights
+            {t("highlights_label")}
           </span>
           <h2 className="text-4xl sm:text-5xl font-bold text-white">
-            What I{" "}
-            <span className="text-gradient">bring.</span>
+            {t("highlights_title")}<span className="text-gradient">{t("highlights_title_accent")}</span>
           </h2>
         </motion.div>
 
@@ -45,7 +49,9 @@ export function Highlights() {
         >
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x lg:divide-[#1E2040]">
             {highlights.map((h, i) => {
-              const Icon = iconMap[h.icon] ?? Package;
+              const Icon  = iconMap[h.icon] ?? Package;
+              const label = lang === "en" ? (h.label_en ?? h.label) : h.label;
+              const desc  = lang === "en" ? (h.description_en ?? h.description) : h.description;
               return (
                 <motion.div
                   key={h.label}
@@ -71,8 +77,8 @@ export function Highlights() {
                     }
                   </p>
                   <div>
-                    <p className="text-sm font-semibold text-slate-200">{h.label}</p>
-                    <p className="text-xs text-slate-600 leading-relaxed mt-1 max-w-[140px]">{h.description}</p>
+                    <p className="text-sm font-semibold text-slate-200">{label}</p>
+                    <p className="text-xs text-slate-600 leading-relaxed mt-1 max-w-[140px]">{desc}</p>
                   </div>
                 </motion.div>
               );

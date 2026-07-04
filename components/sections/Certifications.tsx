@@ -3,14 +3,18 @@ import { motion } from "framer-motion";
 import { ExternalLink, BadgeCheck, Clock } from "lucide-react";
 import { certifications } from "@/data/certifications";
 import { EASE } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { useT } from "@/lib/i18n";
 
-/* emoji fallbacks for certs without devicons */
 const FALLBACK_EMOJI: Record<string, string> = {
   inr:   "🌿",
   toeic: "🇬🇧",
 };
 
 export function Certifications() {
+  const { lang } = useLanguage();
+  const t        = useT(lang);
+
   return (
     <section id="certifications" className="relative py-24 md:py-36 overflow-hidden">
       <div
@@ -30,27 +34,32 @@ export function Certifications() {
           className="text-center mb-12"
         >
           <span className="block text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-5">
-            Certifications
+            {t("certs_label")}
           </span>
           <h2 className="text-4xl sm:text-5xl font-bold text-white">
-            Certifié &amp;{" "}
-            <span className="text-gradient">reconnu.</span>
+            {t("certs_title")}{" "}
+            <span className="text-gradient">{t("certs_title_accent")}</span>
           </h2>
         </motion.div>
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {certifications.map((cert, i) => (
-            <motion.a
+          {certifications.map((cert, i) => {
+            const Tag    = cert.href ? motion.a : motion.div;
+            const linked = !!cert.href;
+            return (
+            <Tag
               key={cert.id}
-              href={cert.href}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...(linked ? { href: cert.href, target: "_blank", rel: "noopener noreferrer" } : {})}
               initial={{ opacity: 0, y: 24, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.45, ease: EASE, delay: i * 0.08 }}
               viewport={{ once: true }}
-              className="group relative flex flex-col gap-4 p-6 rounded-2xl border border-[#1E2040] hover:border-indigo-500/35 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.4)]"
+              className={`group relative flex flex-col gap-4 p-6 rounded-2xl border transition-all duration-300 ${
+                linked
+                  ? "border-[#252848] hover:border-indigo-500/35 active:border-indigo-500/35 active:-translate-y-0.5 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(0,0,0,0.4)] cursor-pointer"
+                  : "border-[#1E2040] cursor-default"
+              }`}
               style={{ background: "rgba(9,9,26,0.7)", backdropFilter: "blur(12px)" }}
             >
               {/* Status badge */}
@@ -67,10 +76,9 @@ export function Certifications() {
                   ) : (
                     <Clock className="w-3 h-3" />
                   )}
-                  {cert.status === "active" ? "Obtenu" : "En cours"}
+                  {cert.status === "active" ? t("cert_active") : t("cert_inprogress")}
                 </div>
-
-                <ExternalLink className="w-3.5 h-3.5 text-slate-700 group-hover:text-indigo-400 transition-colors duration-200" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-indigo-400 transition-colors duration-200" />
               </div>
 
               {/* Badge + name */}
@@ -111,11 +119,13 @@ export function Certifications() {
                 </div>
               </div>
 
-              {/* Bottom gradient line on hover */}
-              <div className="absolute bottom-0 inset-x-0 h-px rounded-b-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                   style={{ background: "linear-gradient(90deg,transparent,rgba(99,102,241,0.5),transparent)" }} />
-            </motion.a>
-          ))}
+              {linked && (
+                <div className="absolute bottom-0 inset-x-0 h-px rounded-b-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                     style={{ background: "linear-gradient(90deg,transparent,rgba(99,102,241,0.5),transparent)" }} />
+              )}
+            </Tag>
+            );
+          })}
         </div>
 
         <motion.p
@@ -125,7 +135,7 @@ export function Certifications() {
           viewport={{ once: true }}
           className="text-center text-xs text-slate-400 font-mono mt-8 tracking-wide"
         >
-          Clique sur une certification pour voir la page officielle · Liens Credly disponibles sur mon LinkedIn
+          {t("certs_note")}
         </motion.p>
       </div>
     </section>

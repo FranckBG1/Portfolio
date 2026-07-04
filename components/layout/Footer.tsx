@@ -1,7 +1,12 @@
+"use client";
 import { LucideGithub, LucideLinkedin, Mail, MapPin } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { useT } from "@/lib/i18n";
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  const { lang } = useLanguage();
+  const t        = useT(lang);
+  const year     = new Date().getFullYear();
 
   return (
     <footer style={{ background: "#05060E" }} className="border-t border-[#141629]">
@@ -20,22 +25,22 @@ export function Footer() {
             </div>
             <div>
               <p className="text-sm font-bold text-slate-200">Franck NKOMA BAYEMA</p>
-              <p className="text-xs text-slate-600">Développeur FullStack</p>
+              <p className="text-xs text-slate-600">{t("footer_role")}</p>
             </div>
           </div>
           <p className="text-xs text-slate-600 leading-relaxed max-w-[240px]">
-            Ingénieur fullstack en alternance — Java, Spring Boot, Flutter, Angular, Docker, Cloud.
+            {t("footer_bio")}
           </p>
           <div className="flex items-center gap-1.5 text-xs text-slate-700">
             <MapPin className="w-3 h-3 text-indigo-400/50 shrink-0" />
-            Poitiers · Mobilité nationale
+            {t("footer_location")}
           </div>
         </div>
 
         {/* Col 3 — Social links */}
         <div className="flex flex-col gap-4 md:col-start-3">
           <p className="text-[10px] font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400">
-            Réseaux
+            {t("footer_socials")}
           </p>
 
           {/* Icon buttons */}

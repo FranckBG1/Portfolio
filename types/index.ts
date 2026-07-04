@@ -4,6 +4,9 @@ export interface Project {
   context: string;
   contribution: string;
   result: string;
+  context_en?: string;
+  contribution_en?: string;
+  result_en?: string;
   stack: string[];
   period?: string;
   professional?: boolean;
@@ -24,9 +27,11 @@ export interface TechGroup {
 
 export interface Highlight {
   label: string;
+  label_en?: string;
   value: string | number;
   suffix?: string;
   description: string;
+  description_en?: string;
   icon: string;
   loop?: boolean;
 }
@@ -34,9 +39,11 @@ export interface Highlight {
 export interface NewsEvent {
   id: string;
   title: string;
+  title_en?: string;
   date: string;
   location: string;
   description: string;
+  description_en?: string;
   result?: string;
   photos: string[];
   videos?: string[];

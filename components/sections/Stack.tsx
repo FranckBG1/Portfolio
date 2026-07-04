@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { LayoutGrid, Infinity as InfinityIcon } from "lucide-react";
 import { marqueeRows, techGroups } from "@/data/stack";
 import { EASE } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { useT } from "@/lib/i18n";
 
-/* ── CDN logo mapping (devicon + simpleicons for missing/invisible logos) ── */
 const TECH_ICONS: Record<string, string> = {
   JavaScript:    "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
   TypeScript:    "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
@@ -27,7 +28,6 @@ const TECH_ICONS: Record<string, string> = {
   Kubernetes:    "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-plain.svg",
   Terraform:     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/terraform/terraform-original.svg",
   Ansible:       "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ansible/ansible-original.svg",
-  /* simpleicons: colored logos visible on dark backgrounds */
   AWS:           "",
   "Vertex AI":   "https://cdn.simpleicons.org/googlegemini/4285F4",
   "Google Cloud":"https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg",
@@ -45,14 +45,12 @@ const TECH_ICONS: Record<string, string> = {
   Jira:          "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jira/jira-original.svg",
 };
 
-/* Skills where Franck has the most proficiency — rendered with filled highlight */
 const MASTERED = new Set([
   "Java", "Python", "AWS", "Flask", "Flutter", "Dart",
   "Angular", "Spring Boot", "Git", "SQL", "Vertex AI", "REST APIs",
   "Docker", "HTML", "CSS", "JavaScript",
 ]);
 
-/* ── Tech pill ── */
 function TechPill({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
   const icon     = TECH_ICONS[name];
   const mastered = MASTERED.has(name);
@@ -80,42 +78,28 @@ function TechPill({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
       )}
       {name}
       {mastered && (
-        <span
-          className={`rounded-full bg-indigo-400 shrink-0 ${sm ? "w-1 h-1" : "w-1.5 h-1.5"}`}
-        />
+        <span className={`rounded-full bg-indigo-400 shrink-0 ${sm ? "w-1 h-1" : "w-1.5 h-1.5"}`} />
       )}
     </div>
   );
 }
 
-/* ── Marquee band — 3 copies, translateX -33.33% = exactly 1 copy ── */
 function MarqueeBand({
   label, items, direction, duration, paused,
 }: {
-  label: string;
-  items: string[];
-  direction: "left" | "right";
-  duration: number;
-  paused: boolean;
+  label: string; items: string[]; direction: "left" | "right"; duration: number; paused: boolean;
 }) {
-  /* 3 copies → 1 copy always offscreen on each side, zero visible repetition */
   const tripled = [...items, ...items, ...items];
-
-  /* split label at "·" for two-line display */
   const [line1, line2] = label.split("·").map((s) => s.trim());
 
   return (
     <div className="flex items-center">
-
-      {/* ── Label column ── */}
       <div className="w-28 sm:w-36 shrink-0 pr-6 text-right border-r border-indigo-500/20 py-3">
         <p className="text-xs sm:text-sm font-mono font-bold tracking-[0.15em] uppercase text-indigo-400 leading-5">
           {line1}
           {line2 && <><br /><span className="text-indigo-300/60">{line2}</span></>}
         </p>
       </div>
-
-      {/* ── Scrolling track ── */}
       <div
         className="flex-1 overflow-hidden pl-5"
         style={{
@@ -139,8 +123,9 @@ function MarqueeBand({
   );
 }
 
-/* ── Main section ── */
 export function Stack() {
+  const { lang } = useLanguage();
+  const t        = useT(lang);
   const [mode,   setMode]   = useState<"marquee" | "all">("marquee");
   const [paused, setPaused] = useState(false);
 
@@ -154,7 +139,7 @@ export function Stack() {
 
       <div className="relative max-w-8xl mx-auto px-6">
 
-        {/* ── Heading + toggle ── */}
+        {/* Heading + toggle */}
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -163,14 +148,13 @@ export function Stack() {
           className="text-center mb-12"
         >
           <span className="block text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-5">
-            Tech Stack
+            {t("stack_label")}
           </span>
           <h2 className="text-4xl sm:text-5xl font-bold text-white mb-8">
-            Technologies I{" "}
-            <span className="text-gradient">work with.</span>
+            {t("stack_title")}{" "}
+            <span className="text-gradient">{t("stack_title_accent")}</span>
           </h2>
 
-          {/* Toggle */}
           <div
             className="inline-flex items-center gap-1 p-1 rounded-xl border border-[#1E2040]"
             style={{ background: "#09091A" }}
@@ -182,7 +166,7 @@ export function Stack() {
               }`}
               style={mode === "marquee" ? { background: "rgba(99,102,241,0.18)", border: "1px solid rgba(99,102,241,0.25)" } : {}}
             >
-              <InfinityIcon className="w-4 h-4" /> Animation
+              <InfinityIcon className="w-4 h-4" /> {t("stack_marquee")}
             </button>
             <button
               onClick={() => setMode("all")}
@@ -191,14 +175,14 @@ export function Stack() {
               }`}
               style={mode === "all" ? { background: "rgba(99,102,241,0.18)", border: "1px solid rgba(99,102,241,0.25)" } : {}}
             >
-              <LayoutGrid className="w-4 h-4" /> Voir tout
+              <LayoutGrid className="w-4 h-4" /> {t("stack_all")}
             </button>
           </div>
         </motion.div>
 
         <AnimatePresence mode="wait">
 
-          {/* ── MARQUEE MODE ── */}
+          {/* MARQUEE MODE */}
           {mode === "marquee" && (
             <motion.div
               key="marquee"
@@ -213,11 +197,10 @@ export function Stack() {
               {marqueeRows.map((row, i) => (
                 <MarqueeBand key={i} {...row} paused={paused} />
               ))}
-              
             </motion.div>
           )}
 
-          {/* ── VIEW ALL MODE ── */}
+          {/* VIEW ALL MODE */}
           {mode === "all" && (
             <motion.div
               key="all"
@@ -235,7 +218,6 @@ export function Stack() {
                   transition={{ duration: 0.35, ease: EASE, delay: gi * 0.07 }}
                   className="flex gap-0 items-start"
                 >
-                  {/* Category label */}
                   <div className="w-24 sm:w-32 shrink-0 pr-5 text-right border-r border-indigo-500/10 pt-1">
                     <p className="text-[9px] sm:text-[10px] font-mono font-bold tracking-[0.18em] uppercase text-indigo-400/70">
                       {group.label.replace("&", "·").split("·").map((s, i) => (
@@ -243,7 +225,6 @@ export function Stack() {
                       ))}
                     </p>
                   </div>
-                  {/* Pills */}
                   <div className="flex-1 pl-5 flex flex-wrap gap-2">
                     {group.technologies.map((tech) => (
                       <TechPill key={tech} name={tech} size="sm" />
@@ -257,9 +238,18 @@ export function Stack() {
         </AnimatePresence>
 
         <p className="text-center text-xs text-slate-500 font-mono mt-10 tracking-wide">
-          Les technos{" "}
-          <span className="text-indigo-300 font-semibold">mises en avant</span>{" "}
-          sont celles que je pratique au quotidien — les autres font partie de mon bagage technique, acquises et mobilisées en projet.
+          {lang === "fr" ? (
+            <>
+              Les technos{" "}
+              <span className="text-indigo-300 font-semibold">mises en avant</span>{" "}
+              sont celles que je pratique au quotidien — les autres font partie de mon bagage technique, acquises et mobilisées en projet.
+            </>
+          ) : (
+            <>
+              <span className="text-indigo-300 font-semibold">Highlighted techs</span>{" "}
+              are the ones I use daily — others are part of my technical toolkit, acquired and applied in past projects.
+            </>
+          )}
         </p>
 
       </div>

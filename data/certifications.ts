@@ -4,7 +4,7 @@ export interface Certification {
   issuer:    string;
   status:    "active" | "in-progress";
   badge:     string;     /* devicon or emoji fallback */
-  href:      string;     /* official cert page — replace with Credly badge URL when available */
+  href?:     string;     /* official cert page — omit to make the card non-clickable */
   detail?:   string;     /* extra info e.g. score, level */
 }
 
@@ -23,7 +23,6 @@ export const certifications: Certification[] = [
     issuer: "Amazon Web Services",
     status: "in-progress",
     badge:  "",
-    href:   "https://aws.amazon.com/certification/certified-cloud-practitioner/",
   },
   {
     id:     "istqb",

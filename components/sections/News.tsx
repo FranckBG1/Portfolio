@@ -5,6 +5,10 @@ import { MapPin, Zap, Users, Code2, ChevronLeft, ChevronRight, X, Camera, Play, 
 import type { NewsEvent } from "@/types";
 import { newsEvents } from "@/data/news";
 import { EASE, cn } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { useT } from "@/lib/i18n";
+import type { TranslationKey } from "@/lib/i18n";
+import type { Lang } from "@/context/LanguageContext";
 
 /* ── Types ── */
 type Category  = "all" | "hackathon" | "forum" | "challenge";
@@ -46,11 +50,11 @@ function HighlightedText({ text, accent }: { text: string; accent: string }) {
 /* ── Config ── */
 const SLIDE_MS = 4500; // ms per slide
 
-const TABS: { key: Category; label: string; Icon?: React.ElementType }[] = [
-  { key: "all",       label: "Tout"       },
-  { key: "hackathon", label: "Hackathons", Icon: Zap   },
-  { key: "forum",     label: "Forums",     Icon: Users },
-  { key: "challenge", label: "Challenges", Icon: Code2 },
+const TAB_KEYS: { key: Category; tKey: TranslationKey; Icon?: React.ElementType }[] = [
+  { key: "all",       tKey: "news_tab_all"       },
+  { key: "hackathon", tKey: "news_tab_hackathon", Icon: Zap   },
+  { key: "forum",     tKey: "news_tab_forum",     Icon: Users },
+  { key: "challenge", tKey: "news_tab_challenge", Icon: Code2 },
 ];
 
 
@@ -236,16 +240,19 @@ function Lightbox({ event, index, onClose, onNav }: {
 /* ══════════════════════════════════════
    EVENT CARD — with auto-slider
 ══════════════════════════════════════ */
-function EventCard({ event, featured = false, onOpen }: {
-  event: NewsEvent; featured?: boolean; onOpen: (event: NewsEvent, index: number) => void;
+function EventCard({ event, featured = false, onOpen, lang }: {
+  event: NewsEvent; featured?: boolean; onOpen: (event: NewsEvent, index: number) => void; lang: Lang;
 }) {
   const cat    = CAT[event.label] ?? CAT.hackathon;
   const media  = buildMedia(event);
   const photos = event.photos;
   const videos = event.videos ?? [];
   const date   = new Date(event.date);
-  const month  = date.toLocaleDateString("fr-FR", { month: "short" });
+  const locale = lang === "en" ? "en-US" : "fr-FR";
+  const month  = date.toLocaleDateString(locale, { month: "short" });
   const year   = date.getFullYear();
+  const title  = lang === "en" ? (event.title_en ?? event.title) : event.title;
+  const desc   = lang === "en" ? (event.description_en ?? event.description) : event.description;
 
   /* ── Slider state ── */
   const [slideIdx, setSlideIdx] = useState(0);
@@ -368,7 +375,7 @@ function EventCard({ event, featured = false, onOpen }: {
         </span>
 
         <h3 className={cn("font-semibold text-slate-100 leading-snug", featured ? "text-xl lg:text-2xl" : "text-sm")}>
-          {event.title}
+          {title}
         </h3>
 
         {/* Result badge */}
@@ -386,7 +393,7 @@ function EventCard({ event, featured = false, onOpen }: {
           "text-slate-500 leading-relaxed overflow-y-auto news-desc-scroll",
           featured ? "text-sm max-h-32" : "text-xs max-h-[4.5rem]",
         )}>
-          <HighlightedText text={event.description} accent={cat.strip} />
+          <HighlightedText text={desc} accent={cat.strip} />
         </p>
 
         <div className="flex-1" />
@@ -432,6 +439,8 @@ function EventCard({ event, featured = false, onOpen }: {
    MAIN SECTION
 ══════════════════════════════════════ */
 export function News() {
+  const { lang } = useLanguage();
+  const t        = useT(lang);
   const [active,   setActive]   = useState<Category>("all");
   const [lightbox, setLightbox] = useState<{ event: NewsEvent; index: number } | null>(null);
 
@@ -449,29 +458,31 @@ export function News() {
 
           {/* Heading */}
           <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }} viewport={{ once: true }} className="text-center mb-12">
-            <span className="block text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-5">News &amp; Events</span>
+            <span className="block text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-5">
+              {t("news_label")}
+            </span>
             <h2 className="text-4xl sm:text-5xl font-bold text-white mb-10">
-              What I&apos;ve been <span className="text-gradient">up to.</span>
+              {t("news_title")} <span className="text-gradient">{t("news_title_accent")}</span>
             </h2>
 
-           
-
             {/* Tabs */}
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[#1E2040]" style={{ background: "#09091A" }}>
-              {TABS.map(({ key, label, Icon }) => {
-                const isActive = active === key;
-                const count    = key === "all" ? newsEvents.length : newsEvents.filter(e => e.label === key).length;
-                return (
-                  <button key={key} onClick={() => setActive(key)}
-                    className={cn("flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer", isActive ? "text-white" : "text-slate-600 hover:text-slate-400")}
-                    style={isActive ? { background: "rgba(99,102,241,0.18)", border: "1px solid rgba(99,102,241,0.25)" } : {}}
-                  >
-                    {Icon && <Icon className="w-3.5 h-3.5" />}
-                    {label}
-                    <span className={cn("text-[10px] font-mono px-1.5 py-0.5 rounded-md", isActive ? "bg-white/10 text-white/60" : "bg-[#1A1D35] text-slate-600")}>{count}</span>
-                  </button>
-                );
-              })}
+            <div className="w-full overflow-x-auto pb-1 flex justify-center">
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl border border-[#1E2040] shrink-0" style={{ background: "#09091A" }}>
+                {TAB_KEYS.map(({ key, tKey, Icon }) => {
+                  const isActive = active === key;
+                  const count    = key === "all" ? newsEvents.length : newsEvents.filter(e => e.label === key).length;
+                  return (
+                    <button key={key} onClick={() => setActive(key)}
+                      className={cn("flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap", isActive ? "text-white" : "text-slate-600 hover:text-slate-400 active:text-slate-300")}
+                      style={isActive ? { background: "rgba(99,102,241,0.18)", border: "1px solid rgba(99,102,241,0.25)" } : {}}
+                    >
+                      {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
+                      {t(tKey)}
+                      <span className={cn("text-[10px] font-mono px-1.5 py-0.5 rounded-md shrink-0", isActive ? "bg-white/10 text-white/60" : "bg-[#1A1D35] text-slate-600")}>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </motion.div>
 
@@ -486,7 +497,7 @@ export function News() {
                   <motion.div key={event.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE, delay: i * 0.05 }}
                     className={cn(featured ? "sm:col-span-2 lg:col-span-2" : "")}
                   >
-                    <EventCard event={event} featured={featured} onOpen={openMedia} />
+                    <EventCard event={event} featured={featured} onOpen={openMedia} lang={lang} />
                   </motion.div>
                 );
               })}

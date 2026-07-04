@@ -5,33 +5,43 @@ import { Menu, X, ChevronDown, FileText } from "lucide-react";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { EASE } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { useT } from "@/lib/i18n";
 import type { NavItem } from "@/types";
 
-const navItems: NavItem[] = [
-  { label: "Home",    href: "#home" },
-  { label: "About",   href: "#about" },
-  { label: "Stack",   href: "#stack" },
-  { label: "Projects",href: "#projects" },
-  { label: "Certifs",   href: "#certifications" },
-  { label: "Formation", href: "#education" },
-  { label: "News",      href: "#news" },
-  { label: "Contact", href: "#contact" },
+const CV_OPTIONS = [
+  { labelFr: "🇫🇷 Français", labelEn: "🇫🇷 French",  href: "/cv_NKOMA_Franck_Fullstack_Developpeur.pdf" },
+  { labelFr: "🇬🇧 English",  labelEn: "🇬🇧 English", href: "/cv_Franck_NKOMA_Software_Engineer.pdf"     },
 ];
 
-const sectionIds = navItems.map((i) => i.href.replace("#", ""));
+function buildNavItems(t: (k: Parameters<ReturnType<typeof useT>>[0]) => string): NavItem[] {
+  return [
+    { label: t("nav_home"),      href: "#home" },
+    { label: t("nav_about"),     href: "#about" },
+    { label: t("nav_stack"),     href: "#stack" },
+    { label: t("nav_projects"),  href: "#projects" },
+    { label: t("nav_certifs"),   href: "#certifications" },
+    { label: t("nav_education"), href: "#education" },
+    { label: t("nav_news"),      href: "#news" },
+    { label: t("nav_contact"),   href: "#contact" },
+  ];
+}
 
-const CV_OPTIONS = [
-  { label: "🇫🇷 Français", href: "/cv_NKOMA_Franck_Fullstack_Developpeur.pdf" },
-  { label: "🇬🇧 English",  href: "/cv_Franck_NKOMA_Software_Engineer.pdf" },
+const sectionIds = [
+  "home", "about", "stack", "projects",
+  "certifications", "education", "news", "contact",
 ];
 
 export function Navbar() {
-  const [scrolled,      setScrolled]      = useState(false);
-  const [menuOpen,      setMenuOpen]      = useState(false);
-  const [cvOpen,        setCvOpen]        = useState(false);
-  const [cvMobileOpen,  setCvMobileOpen]  = useState(false);
-  const cvRef                       = useRef<HTMLDivElement>(null);
-  const activeSection               = useActiveSection(sectionIds);
+  const { lang, setLang }              = useLanguage();
+  const t                              = useT(lang);
+  const [scrolled,     setScrolled]    = useState(false);
+  const [menuOpen,     setMenuOpen]    = useState(false);
+  const [cvOpen,       setCvOpen]      = useState(false);
+  const [cvMobileOpen, setCvMobileOpen]= useState(false);
+  const cvRef                          = useRef<HTMLDivElement>(null);
+  const activeSection                  = useActiveSection(sectionIds);
+  const navItems                       = buildNavItems(t);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 24);
@@ -67,8 +77,42 @@ export function Navbar() {
       >
         <nav className="max-w-6xl mx-auto px-8 h-[72px] grid grid-cols-[1fr_auto_1fr] items-center">
 
-          {/* Gauche : vide */}
-          <div />
+          {/* Gauche : sélecteur de langue */}
+          <motion.div
+            className="flex items-center gap-1"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.3, ease: EASE }}
+          >
+            <button
+              onClick={() => setLang("fr")}
+              title="Français"
+              aria-label="Passer en français"
+              className={cn(
+                "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer",
+                lang === "fr"
+                  ? "text-white bg-white/10 border border-white/15"
+                  : "text-slate-600 hover:text-slate-300 border border-transparent"
+              )}
+            >
+              <span className="text-base leading-none">🇫🇷</span>
+              <span className="hidden sm:inline text-xs">FR</span>
+            </button>
+            <button
+              onClick={() => setLang("en")}
+              title="English"
+              aria-label="Switch to English"
+              className={cn(
+                "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer",
+                lang === "en"
+                  ? "text-white bg-white/10 border border-white/15"
+                  : "text-slate-600 hover:text-slate-300 border border-transparent"
+              )}
+            >
+              <span className="text-base leading-none">🇬🇧</span>
+              <span className="hidden sm:inline text-xs">EN</span>
+            </button>
+          </motion.div>
 
           {/* Centre : liens parfaitement centrés */}
           <ul className="hidden md:flex items-center gap-8">
@@ -132,7 +176,7 @@ export function Navbar() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-50" />
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
                 </span>
-                <span className="relative">Mon CV</span>
+                <span className="relative">{t("nav_cv")}</span>
                 <ChevronDown className={cn("relative w-3.5 h-3.5 transition-transform duration-200", cvOpen && "rotate-180")} />
               </button>
 
@@ -146,7 +190,7 @@ export function Navbar() {
                     className="absolute right-0 mt-2 w-44 rounded-xl border border-[#1E2040] shadow-xl overflow-hidden"
                     style={{ background: "#0D0F1E" }}
                   >
-                    {CV_OPTIONS.map(({ label, href }) => (
+                    {CV_OPTIONS.map(({ labelFr, labelEn, href }) => (
                       <a
                         key={href}
                         href={href}
@@ -156,7 +200,7 @@ export function Navbar() {
                         className="flex items-center gap-3 px-4 py-3 text-sm text-slate-300 hover:text-white hover:bg-indigo-500/10 transition-colors duration-150"
                       >
                         <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                        {label}
+                        {lang === "en" ? labelEn : labelFr}
                       </a>
                     ))}
                   </motion.div>
@@ -209,15 +253,17 @@ export function Navbar() {
                   </li>
                 );
               })}
+
+              {/* CV mobile */}
               <li className="pt-2 pb-1 flex flex-col gap-2">
                 <button
                   onClick={() => setCvMobileOpen(!cvMobileOpen)}
                   className="flex items-center justify-between px-5 py-3.5 rounded-xl text-sm font-semibold text-white border border-indigo-500/30 bg-indigo-500/10"
                 >
-                  <span className="flex items-center gap-2"><FileText className="w-3.5 h-3.5" /> Mon CV</span>
+                  <span className="flex items-center gap-2"><FileText className="w-3.5 h-3.5" /> {t("nav_cv")}</span>
                   <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", cvMobileOpen && "rotate-180")} />
                 </button>
-                {cvMobileOpen && CV_OPTIONS.map(({ label, href }) => (
+                {cvMobileOpen && CV_OPTIONS.map(({ labelFr, labelEn, href }) => (
                   <a
                     key={href}
                     href={href}
@@ -227,9 +273,37 @@ export function Navbar() {
                     className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm text-slate-300 border border-[#1E2040] bg-[#0D0F1E] hover:text-white hover:bg-indigo-500/10 transition-colors"
                   >
                     <FileText className="w-3.5 h-3.5 text-indigo-400" />
-                    {label}
+                    {lang === "en" ? labelEn : labelFr}
                   </a>
                 ))}
+              </li>
+
+              {/* Sélecteur langue mobile */}
+              <li className="pt-1 pb-1">
+                <div className="flex gap-2 px-1">
+                  <button
+                    onClick={() => setLang("fr")}
+                    className={cn(
+                      "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border",
+                      lang === "fr"
+                        ? "text-white bg-white/10 border-white/15"
+                        : "text-slate-500 border-[#1E2040] hover:text-slate-300"
+                    )}
+                  >
+                    🇫🇷 Français
+                  </button>
+                  <button
+                    onClick={() => setLang("en")}
+                    className={cn(
+                      "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border",
+                      lang === "en"
+                        ? "text-white bg-white/10 border-white/15"
+                        : "text-slate-500 border-[#1E2040] hover:text-slate-300"
+                    )}
+                  >
+                    🇬🇧 English
+                  </button>
+                </div>
               </li>
             </ul>
           </motion.div>
