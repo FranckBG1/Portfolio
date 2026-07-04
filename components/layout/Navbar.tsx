@@ -10,8 +10,8 @@ import { useT } from "@/lib/i18n";
 import type { NavItem } from "@/types";
 
 const CV_OPTIONS = [
-  { labelFr: "🇫🇷 Français", labelEn: "🇫🇷 French",  href: "/cv_NKOMA_Franck_Fullstack_Developpeur.pdf" },
-  { labelFr: "🇬🇧 English",  labelEn: "🇬🇧 English", href: "/cv_Franck_NKOMA_Software_Engineer.pdf"     },
+  { labelFr: "🇫🇷 Français", labelEn: "🇫🇷 French",  href: "/cv_Franck_NKOMA_Developpeur_Fullstack.pdf"       },
+  { labelFr: "🇬🇧 English",  labelEn: "🇬🇧 English", href: "/Resume_Franck_NKOMA_software_Engineering.pdf" },
 ];
 
 function buildNavItems(t: (k: Parameters<ReturnType<typeof useT>>[0]) => string): NavItem[] {
