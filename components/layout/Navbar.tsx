@@ -75,11 +75,11 @@ export function Navbar() {
             : "bg-transparent"
         )}
       >
-        <nav className="max-w-6xl mx-auto px-8 h-[72px] grid grid-cols-[1fr_auto_1fr] items-center">
+        <nav className="max-w-6xl mx-auto px-8 h-[72px] flex items-center md:grid md:grid-cols-[1fr_auto_1fr]">
 
-          {/* Gauche : sélecteur de langue */}
+          {/* Gauche desktop / Droite mobile : sélecteur de langue */}
           <motion.div
-            className="flex items-center gap-1"
+            className="flex items-center gap-1 order-3 md:order-1 ml-auto md:ml-0"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.3, ease: EASE }}
@@ -115,7 +115,7 @@ export function Navbar() {
           </motion.div>
 
           {/* Centre : liens parfaitement centrés */}
-          <ul className="hidden md:flex items-center gap-8">
+          <ul className="hidden md:flex items-center gap-8 md:order-2">
             {navItems.map((item, i) => {
               const active = activeSection === item.href.replace("#", "");
               return (
@@ -152,8 +152,8 @@ export function Navbar() {
             })}
           </ul>
 
-          {/* Droite : CTA + hamburger */}
-          <div className="flex items-center justify-end gap-4">
+          {/* Droite desktop / Gauche mobile : CTA + hamburger */}
+          <div className="flex items-center gap-4 order-1 md:order-3 justify-start md:justify-end">
 
             {/* CV dropdown — desktop */}
             <motion.div

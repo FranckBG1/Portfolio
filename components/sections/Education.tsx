@@ -18,7 +18,7 @@ export function Education() {
         style={{ background: "rgba(99,102,241,0.04)" }}
       />
 
-      <div className="relative max-w-4xl mx-auto px-6">
+      <div className="relative max-w-7xl mx-auto px-6">
 
         {/* Heading */}
         <motion.div

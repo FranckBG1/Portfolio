@@ -15,7 +15,13 @@
   --text-muted:    #475569;
 }
 
-* { box-sizing: border-box; padding: 4px; margin: 1px; }
+* { box-sizing: border-box; padding: 3px; margin: 1px; }
+
+p {
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+}
 
 html {
   scroll-behavior: smooth;

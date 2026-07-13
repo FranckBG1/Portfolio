@@ -125,13 +125,25 @@ export function Projects() {
                     </div>
                   </div>
 
-                  <motion.div
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ duration: 0.3, ease: EASE }}
-                    className="shrink-0 text-slate-500 mt-1"
-                  >
-                    <ChevronDown className="w-4 h-4" />
-                  </motion.div>
+                  <div className="shrink-0 flex flex-col items-center gap-1 mt-0.5">
+                    <motion.div
+                      animate={{ rotate: isOpen ? 180 : 0 }}
+                      transition={{ duration: 0.3, ease: EASE }}
+                    >
+                      <motion.div
+                        animate={!isOpen ? { y: [0, 4, 0] } : { y: 0 }}
+                        transition={!isOpen ? { duration: 1.4, repeat: Infinity, repeatDelay: 2, ease: "easeInOut" } : {}}
+                        className="text-indigo-400"
+                      >
+                        <ChevronDown className="w-4 h-4" />
+                      </motion.div>
+                    </motion.div>
+                    {!isOpen && (
+                      <span className="text-[9px] font-mono text-indigo-400/70 whitespace-nowrap">
+                        {lang === "fr" ? "voir" : "open"}
+                      </span>
+                    )}
+                  </div>
                 </button>
 
                 {/* Expanded details */}
