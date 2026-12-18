@@ -1,227 +1,43 @@
 "use client";
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown } from "lucide-react";
-import { EASE } from "@/lib/utils";
+import Image from "next/image";
+import { ArrowDownRight, ArrowRight } from "lucide-react";
+import type { CSSProperties } from "react";
+import { SiteBuilder } from "@/components/hero/SiteBuilder";
 import { useLanguage } from "@/context/LanguageContext";
 import { useT } from "@/lib/i18n";
 
-/* ── Name animation constants ── */
-const LINE1   = "Franck".split("");
-const LINE2   = "NKOMA.".split("");
-const STAGGER = 0.08;
-const LETTER_DUR = 5;
-const APPEAR_MS = Math.round(((LINE1.length + LINE2.length - 1) * STAGGER + LETTER_DUR) * 1000);
-const HOLD_MS   = 3600;
-const EXIT_MS   = 420;
-const GAP_MS    = 180;
+const d = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
 export function Hero() {
   const { lang } = useLanguage();
-  const t        = useT(lang);
-
-  const [photoError, setPhotoError] = useState(false);
-  const [show,    setShow]    = useState(true);
-  const [animKey, setAnimKey] = useState(0);
-
-  useEffect(() => {
-    const exitTimer  = setTimeout(() => setShow(false), APPEAR_MS + HOLD_MS);
-    const resetTimer = setTimeout(() => {
-      setShow(true);
-      setAnimKey((k) => k + 1);
-    }, APPEAR_MS + HOLD_MS + EXIT_MS + GAP_MS);
-    return () => { clearTimeout(exitTimer); clearTimeout(resetTimer); };
-  }, [animKey]);
-
-  const scrollTo = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const t = useT(lang);
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
-
-      {/* ── Background layers ── */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <div className="absolute top-1/4 left-[10%]  w-[6000px] h-[600px] rounded-full bg-indigo-500/5 blur-[140px]" />
-        <div className="absolute bottom-1/4 right-[10%] w-[500px] h-[500px] rounded-full bg-violet-500/5 blur-[140px]" />
-        <div className="absolute inset-0 bg-grid" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#05060E]" />
-      </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto px-8 w-full pt-28 pb-20">
-        <div className="flex flex-col items-center lg:grid lg:grid-cols-[1fr_300px] lg:gap-20 lg:items-center">
-
-          {/* ── Left: content ── */}
-          <div className="flex flex-col items-center gap-8 text-center order-2 lg:order-1">
-
-            {/* Name – letter-by-letter animated, loops every ~5.6s */}
-            <h1
-              key={animKey}
-              className="text-4xl sm:text-5xl lg:text-7xl font-black leading-[0.9] tracking-tight"
-            >
-              <span className="block">
-                {LINE1.map((letter, i) => (
-                  <motion.span
-                    key={i}
-                    className="inline-block text-slate-100"
-                    initial={{ opacity: 0, y: 60, filter: "blur(8px)" }}
-                    animate={
-                      show
-                        ? { opacity: 1, y: 0,   filter: "blur(0px)" }
-                        : { opacity: 0, y: -14, filter: "blur(6px)" }
-                    }
-                    transition={
-                      show
-                        ? { delay: i * STAGGER, duration: LETTER_DUR, ease: [0.22, 1, 0.36, 1] }
-                        : { duration: EXIT_MS / 1000, ease: [0.4, 0, 0.6, 1] }
-                    }
-                  >
-                    {letter}
-                  </motion.span>
-                ))}
-              </span>
-
-              <span className="block">
-                {LINE2.map((letter, i) => (
-                  <motion.span
-                    key={i}
-                    className="letter-wave"
-                    style={{ animationDelay: `${-i * 0.7}s` }}
-                    initial={{ opacity: 0, y: 32, filter: "blur(8px)" }}
-                    animate={
-                      show
-                        ? { opacity: 1, y: 0,   filter: "blur(0px)" }
-                        : { opacity: 0, y: -14, filter: "blur(6px)" }
-                    }
-                    transition={
-                      show
-                        ? { delay: (LINE1.length + i) * STAGGER, duration: LETTER_DUR, ease: [0.22, 1, 0.36, 1] }
-                        : { duration: EXIT_MS / 1000, ease: [0.4, 0, 0.6, 1] }
-                    }
-                  >
-                    {letter}
-                  </motion.span>
-                ))}
-              </span>
-            </h1>
-
-            {/* Role */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EASE, delay: 0.18 }}
-              className="text-xl sm:text-2xl text-slate-400 font-light max-w-lg"
-            >
-              {t("hero_role")}
-            </motion.p>
-
-            {/* Tagline */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EASE, delay: 0.26 }}
-              className="text-slate-500 max-w-md leading-relaxed"
-            >
-              {t("hero_tagline")}
-            </motion.p>
-
+    <section id="home" className="wrap pb-16 pt-24 lg:pb-24 lg:pt-28">
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-12">
+        <div>
+          <p className="soft-in text-lg"><b className="font-extrabold">Franck NKOMA</b><span className="text-muted">, {t("hero_role").toLowerCase()}</span></p>
+          <h1 key={lang} className="display mt-5 text-[clamp(2.7rem,12.4vw,4.6rem)] lg:text-[clamp(3.6rem,5.7vw,5.2rem)]">
+            {t("hero_h1").split("|").map((line, i) => (
+              <span key={line} className="line-mask"><span style={d(0.08 + i * 0.1)} className={i > 1 ? "text-brand-text" : undefined}>{line}</span></span>
+            ))}
+          </h1>
+          <p className="soft-in mt-6 max-w-[50ch] text-lg leading-relaxed text-muted" style={d(0.45)}>{t("hero_tagline")}</p>
+          <div className="soft-in mt-8 flex flex-wrap gap-3" style={d(0.55)}>
+            <a href="#contact" className="btn btn-brand">{t("hero_cta")} <ArrowRight className="size-4" /></a>
+            <a href="#projects" className="btn btn-line">{t("hero_cta2")} <ArrowDownRight className="size-4" /></a>
           </div>
-
-          {/* ── Right: Profile photo ── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85, y: 20 }}
-            animate={{ opacity: 1, scale: 1,    y: 0  }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.22 }}
-            className="flex justify-center items-center animate-float-y order-1 lg:order-2"
-          >
-            <div className="flex flex-col items-center gap-3">
-              <div className="relative">
-                {/* Ambient glow */}
-                <div
-                  className="absolute -inset-6 rounded-full blur-2xl opacity-25 pointer-events-none"
-                  style={{ background: "linear-gradient(135deg,#6366F1,#8B5CF6)" }}
-                />
-
-                {/* Gradient ring border */}
-                <div
-                  className="relative w-36 h-36 sm:w-48 sm:h-48 lg:w-72 lg:h-72 rounded-full p-[2px] lg:p-[3px]"
-                  style={{
-                    background: "linear-gradient(135deg,#6366F1 0%,#8B5CF6 50%,#A78BFA 100%)",
-                  }}
-                >
-                  <div
-                    className="w-full h-full rounded-full overflow-hidden flex items-center justify-center"
-                    style={{ background: "#07080F" }}
-                  >
-                    {!photoError ? (
-                      <img
-                        src="/Photo.png"
-                        alt="Franck"
-                        className="w-full h-full object-cover object-top scale-125"
-                        onError={() => setPhotoError(true)}
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center gap-2">
-                        <span className="text-2xl lg:text-5xl font-black text-gradient">FNB</span>
-                        <span className="hidden lg:block text-[10px] font-mono text-slate-600 tracking-widest uppercase">
-                          Add photo to /public/Photo.png
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Badge: Open to Work */}
-                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 lg:px-4 lg:py-2 rounded-full text-[10px] lg:text-xs font-semibold text-white whitespace-nowrap shadow-lg bg-emerald-600/90 border border-emerald-400/30">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-70" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-300" />
-                  </span>
-                  Open to Work
-                </div>
-
-                {/* Badge: Location — desktop absolu */}
-                <div className="hidden lg:flex absolute lg:top-44 lg:-right-48 glass items-center px-3 py-1.5 rounded-xl text-xs text-indigo-400 font-mono border border-[#1E2040] whitespace-nowrap">
-                  {lang === "en" ? "Poitiers · National mobility" : "Poitiers · Mobilité Nationale"}
-                </div>
-
-                {/* Badge: Full-Stack — desktop absolu */}
-                <div className="hidden lg:flex absolute lg:top-24 lg:-left-36 glass items-center px-3 py-1.5 rounded-xl text-xs text-indigo-400 font-mono border border-indigo-500/20 whitespace-nowrap">
-                  Full-Stack Web/Mobile
-                </div>
-
-                {/* Badge: Disponibilité */}
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[9px] sm:text-[10px] font-semibold text-amber-300 whitespace-nowrap border border-amber-400/25 bg-amber-500/10 backdrop-blur-sm">
-                  {t("hero_available")}
-                </div>
-              </div>
-
-              {/* Badges mobile — visibles sous la photo, cachés sur desktop */}
-              <div className="flex lg:hidden gap-2 mt-4 flex-wrap justify-center">
-                <div className="glass flex items-center px-3 py-1.5 rounded-xl text-xs text-indigo-400 font-mono border border-indigo-500/20 whitespace-nowrap">
-                  Full-Stack Web/Mobile
-                </div>
-                <div className="glass flex items-center px-3 py-1.5 rounded-xl text-xs text-indigo-400 font-mono border border-[#1E2040] whitespace-nowrap">
-                  {lang === "en" ? "Poitiers · National mobility" : "Poitiers · Mobilité Nationale"}
-                </div>
-              </div>
-            </div>
-          </motion.div>
         </div>
 
-        {/* Scroll indicator */}
-        <motion.button
-          onClick={() => scrollTo("about")}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 0.6 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-slate-700 hover:text-indigo-400 transition-colors duration-300 cursor-pointer"
-          aria-label="Scroll to about"
-        >
-          <span className="text-[10px] font-mono tracking-[0.2em] uppercase">Scroll</span>
-          <motion.div animate={{ y: [0, 7, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
-            <ArrowDown className="w-3.5 h-3.5" />
-          </motion.div>
-        </motion.button>
+        <div className="soft-in relative overflow-hidden rounded-[28px] bg-brand p-4 pb-32 sm:p-6 sm:pb-36" style={d(0.2)}>
+          <SiteBuilder />
+          <Image src="/franck-cutout.webp" alt="Franck NKOMA" width={807} height={834} priority sizes="260px"
+            className="pointer-events-none absolute -bottom-1 right-2 z-10 w-[168px] sm:right-5 sm:w-[236px]" />
+          <p className="absolute bottom-5 left-4 z-10 flex min-h-11 max-w-[40%] items-center gap-2.5 text-sm font-bold leading-tight text-on-brand sm:left-6 sm:text-base">
+            <span className="relative flex size-2.5 shrink-0"><i className="absolute inset-0 animate-ping rounded-full bg-on-brand/60" /><i className="relative size-2.5 rounded-full bg-on-brand" /></span>
+            {t("hero_available")}
+          </p>
+        </div>
       </div>
     </section>
   );

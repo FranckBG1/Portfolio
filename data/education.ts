@@ -22,7 +22,6 @@ export const education: Education[] = [
     specialization_en: "Software development, testing and quality",
     period: "2023 – 2026",
     location: "Poitiers, France",
-    current: true,
     highlights: [
       "Développement logiciel : DevOps, programmation orientée objet (POO), TDD et assurance qualité",
       "Qualité logicielle : assurance, performance, stabilité et tests logiciels",

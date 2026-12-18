@@ -1,314 +1,133 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, FileText } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, FileText, Menu, X } from "lucide-react";
 import { useActiveSection } from "@/hooks/useActiveSection";
-import { EASE } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { cn, EASE } from "@/lib/utils";
+import { CV } from "@/lib/contact";
 import { useLanguage } from "@/context/LanguageContext";
 import { useT } from "@/lib/i18n";
-import type { NavItem } from "@/types";
+import { ThemeToggle } from "./ThemeToggle";
 
-const CV_OPTIONS = [
-  { labelFr: "🇫🇷 Français", labelEn: "🇫🇷 French",  href: "/cv_Franck_NKOMA_Developpeur_Fullstack.pdf"       },
-  { labelFr: "🇬🇧 English",  labelEn: "🇬🇧 English", href: "/Resume_Franck_NKOMA_software_Engineering.pdf" },
-];
+const NAV = [
+  ["home", "nav_home"], ["about", "nav_about"], ["stack", "nav_stack"], ["projects", "nav_projects"],
+  ["certifications", "nav_certifs"], ["education", "nav_education"], ["news", "nav_news"], ["contact", "nav_contact"],
+] as const;
+const IDS = NAV.map(([id]) => id as string);
 
-function buildNavItems(t: (k: Parameters<ReturnType<typeof useT>>[0]) => string): NavItem[] {
-  return [
-    { label: t("nav_home"),      href: "#home" },
-    { label: t("nav_about"),     href: "#about" },
-    { label: t("nav_stack"),     href: "#stack" },
-    { label: t("nav_projects"),  href: "#projects" },
-    { label: t("nav_certifs"),   href: "#certifications" },
-    { label: t("nav_education"), href: "#education" },
-    { label: t("nav_news"),      href: "#news" },
-    { label: t("nav_contact"),   href: "#contact" },
-  ];
+function LangSwitch() {
+  const { lang, setLang } = useLanguage();
+  return (
+    <div className="flex rounded-full bg-surface-2 p-1 text-xs font-bold">
+      {(["fr", "en"] as const).map((l) => (
+        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
+          aria-label={l === "fr" ? "Passer en français" : "Switch to English"}
+          className={cn("h-8 min-w-9 rounded-full px-2 uppercase transition-colors", lang === l ? "bg-ink text-bg" : "text-muted hover:text-ink")}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-const sectionIds = [
-  "home", "about", "stack", "projects",
-  "certifications", "education", "news", "contact",
+const cvLinks = (lang: string) => [
+  { href: CV.fr, label: lang === "en" ? "French version" : "Version française" },
+  { href: CV.en, label: lang === "en" ? "English version" : "Version anglaise" },
 ];
 
 export function Navbar() {
-  const { lang, setLang }              = useLanguage();
-  const t                              = useT(lang);
-  const [scrolled,     setScrolled]    = useState(false);
-  const [menuOpen,     setMenuOpen]    = useState(false);
-  const [cvOpen,       setCvOpen]      = useState(false);
-  const [cvMobileOpen, setCvMobileOpen]= useState(false);
-  const cvRef                          = useRef<HTMLDivElement>(null);
-  const activeSection                  = useActiveSection(sectionIds);
-  const navItems                       = buildNavItems(t);
+  const { lang } = useLanguage();
+  const t = useT(lang);
+  const active = useActiveSection(IDS, 200);
+  const [menu, setMenu] = useState(false);
+  const [cv, setCv] = useState(false);
+  const cvRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
+    const close = (e: PointerEvent) => { if (!cvRef.current?.contains(e.target as Node)) setCv(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setCv(false); setMenu(false); } };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
   }, []);
 
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (cvRef.current && !cvRef.current.contains(e.target as Node)) setCvOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  const go = (href: string) => {
-    setMenuOpen(false);
-    document.getElementById(href.replace("#", ""))?.scrollIntoView({ behavior: "smooth" });
-  };
+    document.body.style.overflow = menu ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menu]);
 
   return (
-    <>
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0,   opacity: 1 }}
-        transition={{ duration: 0.6, ease: EASE }}
-        className={cn(
-          "fixed top-0 inset-x-0 z-50 transition-all duration-500",
-          scrolled
-            ? "bg-[#07080F]/80 backdrop-blur-2xl border-b border-white/5 shadow-[0_1px_60px_rgba(0,0,0,0.6)]"
-            : "bg-transparent"
-        )}
-      >
-        <nav className="max-w-6xl mx-auto px-8 h-[72px] flex items-center md:grid md:grid-cols-[1fr_auto_1fr]">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
+      <nav className="relative z-10 mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 rounded-full border border-line bg-surface/90 pl-5 pr-2 backdrop-blur-xl">
+        <a href="#home" onClick={() => setMenu(false)} className="display text-lg">Franck<span className="text-brand">.</span></a>
 
-          {/* Gauche desktop / Droite mobile : sélecteur de langue */}
-          <motion.div
-            className="flex items-center gap-1 order-3 md:order-1 ml-auto md:ml-0"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.3, ease: EASE }}
-          >
-            <button
-              onClick={() => setLang("fr")}
-              title="Français"
-              aria-label="Passer en français"
-              className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer",
-                lang === "fr"
-                  ? "text-white bg-white/10 border border-white/15"
-                  : "text-slate-600 hover:text-slate-300 border border-transparent"
-              )}
-            >
-              <span className="text-base leading-none">🇫🇷</span>
-              <span className="hidden sm:inline text-xs">FR</span>
-            </button>
-            <button
-              onClick={() => setLang("en")}
-              title="English"
-              aria-label="Switch to English"
-              className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer",
-                lang === "en"
-                  ? "text-white bg-white/10 border border-white/15"
-                  : "text-slate-600 hover:text-slate-300 border border-transparent"
-              )}
-            >
-              <span className="text-base leading-none">🇬🇧</span>
-              <span className="hidden sm:inline text-xs">EN</span>
-            </button>
-          </motion.div>
-
-          {/* Centre : liens parfaitement centrés */}
-          <ul className="hidden md:flex items-center gap-8 md:order-2">
-            {navItems.map((item, i) => {
-              const active = activeSection === item.href.replace("#", "");
-              return (
-                <li key={item.href}>
-                  <motion.button
-                    onClick={() => go(item.href)}
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1,   y:   0 }}
-                    transition={{ duration: 0.4, delay: 0.05 * i, ease: EASE }}
-                    className={cn(
-                      "relative group flex flex-col items-center gap-0.5 py-1 text-sm font-medium transition-colors duration-300 cursor-pointer",
-                      active ? "text-white" : "text-slate-500 hover:text-slate-200"
-                    )}
-                  >
-                    {item.label}
-                    <span
-                      className={cn(
-                        "h-px rounded-full transition-all duration-300",
-                        active
-                          ? "w-full bg-gradient-to-r from-indigo-500 to-violet-500"
-                          : "w-0 group-hover:w-full bg-gradient-to-r from-indigo-500/60 to-violet-500/60"
-                      )}
-                    />
-                    {active && (
-                      <motion.span
-                        layoutId="nav-dot"
-                        className="absolute -bottom-3 w-1 h-1 rounded-full bg-indigo-400"
-                        transition={{ type: "spring", bounce: 0.3, duration: 0.4 }}
-                      />
-                    )}
-                  </motion.button>
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Droite desktop / Gauche mobile : CTA + hamburger */}
-          <div className="flex items-center gap-4 order-1 md:order-3 justify-start md:justify-end">
-
-            {/* CV dropdown — desktop */}
-            <motion.div
-              ref={cvRef}
-              className="relative hidden md:block"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1,  scale: 1   }}
-              transition={{ duration: 0.5, delay: 0.4, ease: EASE }}
-            >
-              <button
-                onClick={() => setCvOpen(!cvOpen)}
-                className="inline-flex items-center gap-2 text-sm px-5 py-2.5 rounded-xl font-semibold text-white relative overflow-hidden group transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_28px_rgba(99,102,241,0.55)]"
-                style={{ background: "linear-gradient(135deg,#6366F1,#8B5CF6)" }}
-              >
-                <span
-                  className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"
-                  style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)" }}
-                />
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-50" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
-                </span>
-                <span className="relative">{t("nav_cv")}</span>
-                <ChevronDown className={cn("relative w-3.5 h-3.5 transition-transform duration-200", cvOpen && "rotate-180")} />
-              </button>
-
-              <AnimatePresence>
-                {cvOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1    }}
-                    exit={{    opacity: 0, y: 6, scale: 0.97 }}
-                    transition={{ duration: 0.15, ease: EASE }}
-                    className="absolute right-0 mt-2 w-44 rounded-xl border border-[#1E2040] shadow-xl overflow-hidden"
-                    style={{ background: "#0D0F1E" }}
-                  >
-                    {CV_OPTIONS.map(({ labelFr, labelEn, href }) => (
-                      <a
-                        key={href}
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setCvOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 text-sm text-slate-300 hover:text-white hover:bg-indigo-500/10 transition-colors duration-150"
-                      >
-                        <FileText className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                        {lang === "en" ? labelEn : labelFr}
-                      </a>
-                    ))}
-                  </motion.div>
+        <ul className="hidden items-center lg:flex">
+          {NAV.map(([id, key]) => (
+            <li key={id}>
+              <a href={`#${id}`} aria-current={active === id ? "true" : undefined}
+                className={cn("relative block rounded-full px-3 py-2 text-sm font-semibold transition-colors", active === id ? "text-on-brand" : "text-muted hover:text-ink")}>
+                {active === id && (
+                  <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-brand" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
                 )}
-              </AnimatePresence>
-            </motion.div>
+                <span className="relative">{t(key)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
 
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden p-2 rounded-lg text-slate-500 hover:text-white hover:bg-white/6 transition-colors duration-200"
-              aria-label="Menu"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {menuOpen
-                  ? <motion.span key="x"    initial={{ rotate: -90, opacity:0 }} animate={{ rotate:0, opacity:1 }} exit={{ rotate:90,  opacity:0 }} transition={{ duration:0.2 }}><X    size={20}/></motion.span>
-                  : <motion.span key="menu" initial={{ rotate:  90, opacity:0 }} animate={{ rotate:0, opacity:1 }} exit={{ rotate:-90, opacity:0 }} transition={{ duration:0.2 }}><Menu size={20}/></motion.span>
-                }
-              </AnimatePresence>
+        <div className="flex items-center gap-1.5">
+          <div className="hidden sm:block"><LangSwitch /></div>
+          <ThemeToggle />
+          <div ref={cvRef} className="relative hidden lg:block">
+            <button onClick={() => setCv(!cv)} aria-expanded={cv} className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-bold text-bg">
+              {t("nav_cv")} <ChevronDown className={cn("size-4 transition-transform", cv && "rotate-180")} />
             </button>
+            <AnimatePresence>
+              {cv && (
+                <motion.div initial={{ opacity: 0, y: -8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                  transition={{ duration: 0.2, ease: EASE }} className="absolute right-0 top-13 w-52 origin-top-right rounded-2xl border border-line bg-surface p-1.5">
+                  {cvLinks(lang).map(({ href, label }) => (
+                    <a key={href} href={href} target="_blank" rel="noopener noreferrer" onClick={() => setCv(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-surface-2">
+                      <FileText className="size-4 text-brand-text" /> {label}
+                    </a>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </nav>
-      </motion.header>
+          <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={t("nav_menu")} className="grid size-10 place-items-center rounded-full bg-ink text-bg lg:hidden">
+            {menu ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </nav>
 
-      {/* Menu mobile */}
+      {/* Menu plein écran (mobile et tablette) */}
       <AnimatePresence>
-        {menuOpen && (
+        {menu && (
           <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1,  y:   0, scale: 1    }}
-            exit={{    opacity: 0,  y: -12, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: EASE }}
-            className="fixed inset-x-4 top-20 z-40 md:hidden rounded-2xl border border-white/8 bg-[#0D0F1C]/95 backdrop-blur-2xl shadow-2xl"
+            initial={{ clipPath: "circle(0% at calc(100% - 42px) 40px)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 42px) 40px)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 42px) 40px)" }}
+            transition={{ duration: 0.55, ease: EASE }}
+            className="fixed inset-0 flex flex-col justify-between gap-6 overflow-y-auto bg-brand px-6 pb-8 pt-24 text-on-brand lg:hidden"
           >
-            <ul className="flex flex-col p-4 gap-1">
-              {navItems.map((item) => {
-                const active = activeSection === item.href.replace("#", "");
-                return (
-                  <li key={item.href}>
-                    <button
-                      onClick={() => go(item.href)}
-                      className={cn(
-                        "w-full text-left px-5 py-3.5 rounded-xl text-sm font-medium transition-all duration-200",
-                        active
-                          ? "text-white bg-indigo-500/12 border border-indigo-500/20"
-                          : "text-slate-400 hover:text-white hover:bg-white/5"
-                      )}
-                    >
-                      {item.label}
-                    </button>
-                  </li>
-                );
-              })}
-
-              {/* CV mobile */}
-              <li className="pt-2 pb-1 flex flex-col gap-2">
-                <button
-                  onClick={() => setCvMobileOpen(!cvMobileOpen)}
-                  className="flex items-center justify-between px-5 py-3.5 rounded-xl text-sm font-semibold text-white border border-indigo-500/30 bg-indigo-500/10"
-                >
-                  <span className="flex items-center gap-2"><FileText className="w-3.5 h-3.5" /> {t("nav_cv")}</span>
-                  <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", cvMobileOpen && "rotate-180")} />
-                </button>
-                {cvMobileOpen && CV_OPTIONS.map(({ labelFr, labelEn, href }) => (
-                  <a
-                    key={href}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => { setMenuOpen(false); setCvMobileOpen(false); }}
-                    className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm text-slate-300 border border-[#1E2040] bg-[#0D0F1E] hover:text-white hover:bg-indigo-500/10 transition-colors"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-indigo-400" />
-                    {lang === "en" ? labelEn : labelFr}
-                  </a>
-                ))}
-              </li>
-
-              {/* Sélecteur langue mobile */}
-              <li className="pt-1 pb-1">
-                <div className="flex gap-2 px-1">
-                  <button
-                    onClick={() => setLang("fr")}
-                    className={cn(
-                      "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border",
-                      lang === "fr"
-                        ? "text-white bg-white/10 border-white/15"
-                        : "text-slate-500 border-[#1E2040] hover:text-slate-300"
-                    )}
-                  >
-                    🇫🇷 Français
-                  </button>
-                  <button
-                    onClick={() => setLang("en")}
-                    className={cn(
-                      "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 border",
-                      lang === "en"
-                        ? "text-white bg-white/10 border-white/15"
-                        : "text-slate-500 border-[#1E2040] hover:text-slate-300"
-                    )}
-                  >
-                    🇬🇧 English
-                  </button>
-                </div>
-              </li>
+            <ul>
+              {NAV.map(([id, key], i) => (
+                <motion.li key={id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.04, duration: 0.5, ease: EASE }}>
+                  <a href={`#${id}`} onClick={() => setMenu(false)} className={cn("display block py-1.5 text-[2rem]", active === id && "underline decoration-4 underline-offset-8")}>{t(key)}</a>
+                </motion.li>
+              ))}
             </ul>
+            <div className="flex flex-wrap items-center gap-2">
+              {cvLinks(lang).map(({ href, label }) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="btn bg-on-brand text-brand"><FileText className="size-4" /> CV, {label.toLowerCase()}</a>
+              ))}
+              <div className="sm:hidden"><LangSwitch /></div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </header>
   );
 }

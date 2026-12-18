@@ -39,6 +39,7 @@ export const projects: Project[] = [
       "Eliminated manual tracking errors, reduced reconciliation time, and provided clear daily visibility into stock levels and sales performance. Product delivered and deployed at the client's site.",
     stack: ["Java", "Spring Boot", "Angular", "REST API", "PostgreSQL"],
     period: "Mars 2026",
+    coverIndex: 5,
     screenshots: [
       "https://res.cloudinary.com/dppbwwgv/image/upload/v1783173187/Capture_d_%C3%A9cran_2026-06-30_182519_hm3rf5.png",
       "https://res.cloudinary.com/dppbwwgv/image/upload/v1783173187/Capture_d_%C3%A9cran_2026-06-30_182701_vahn42.png",

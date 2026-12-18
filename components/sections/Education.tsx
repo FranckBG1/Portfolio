@@ -1,117 +1,81 @@
 "use client";
-import { motion } from "framer-motion";
-import { GraduationCap, MapPin, CheckCircle2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { education } from "@/data/education";
-import { EASE } from "@/lib/utils";
+import { Heading } from "@/components/ui/Heading";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 import { useT } from "@/lib/i18n";
 
+/* Carte : longitude/latitude réelles → x = (lon + 12) × 10, y = (52 − lat) × 10 */
+const CITIES = [
+  { name: "Tunis",    x: 222, y: 152 },
+  { name: "Yaoundé",  x: 235, y: 481 },
+  { name: "Poitiers", x: 123, y: 54 },
+];
+const LEG1 = "M222 152C300 250 310 380 235 481";
+const LEG2 = "M235 481C90 400 30 190 123 54";
+
+const steps = [...education].reverse(); /* du plus ancien au plus récent */
+
 export function Education() {
   const { lang } = useLanguage();
-  const t        = useT(lang);
+  const t = useT(lang);
+  const ref = useRef<HTMLOListElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start 0.6", "end 0.75"] });
+  const leg1 = useTransform(p, [0.08, 0.42], [0, 1]);
+  const leg2 = useTransform(p, [0.45, 0.82], [0, 1]);
+  const [at, setAt] = useState(0);
+  useMotionValueEvent(p, "change", (v) => setAt(v < 0.4 ? 0 : v < 0.8 ? 1 : 2));
 
   return (
-    <section id="education" className="relative py-24 md:py-36 overflow-hidden">
-      <div
-        aria-hidden
-        className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none"
-        style={{ background: "rgba(99,102,241,0.04)" }}
-      />
+    <section id="education" className="bg-surface py-20 lg:py-32">
+      <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <Heading title={t("edu_title")} accent={t("edu_title_accent")} />
+          <div className="mt-8 overflow-hidden rounded-[28px] bg-deep text-on-deep">
+            <svg viewBox="0 0 370 530" className="mx-auto h-[380px] w-full lg:h-[min(52vh,480px)]" role="img" aria-label="Tunis, Yaoundé, Poitiers">
+              <g stroke="currentColor" strokeOpacity=".16">
+                {[-10, 0, 10, 20].map((lon) => <line key={lon} x1={(lon + 12) * 10} x2={(lon + 12) * 10} y1="-200" y2="800" />)}
+                {[50, 40, 30, 20, 10, 0].map((lat) => <line key={lat} x1="-600" x2="1000" y1={(52 - lat) * 10} y2={(52 - lat) * 10} />)}
+              </g>
+              <g fill="currentColor" fillOpacity=".6" fontSize="11">{[40, 30, 20, 10, 0].map((lat) => <text key={lat} x="336" y={(52 - lat) * 10 - 5}>{lat}°</text>)}</g>
+              <g fill="none" strokeLinecap="round">
+                <path d={LEG1} stroke="currentColor" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 8" />
+                <path d={LEG2} stroke="currentColor" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 8" />
+                <motion.path d={LEG1} stroke="var(--brand)" strokeWidth="5" style={{ pathLength: leg1 }} />
+                <motion.path d={LEG2} stroke="var(--brand)" strokeWidth="5" style={{ pathLength: leg2 }} />
+              </g>
+              {CITIES.map((c, i) => (
+                <g key={c.name} className="transition-opacity duration-500" opacity={at >= i ? 1 : 0.55}>
+                  <circle cx={c.x} cy={c.y} r={at === i ? 13 : 7} fill={at >= i ? "var(--brand)" : "var(--aqua)"} style={{ transition: "r .5s cubic-bezier(.22,1,.36,1)" }} />
+                  <text x={c.x + (i === 2 ? 20 : -20)} y={c.y + 6} textAnchor={i === 2 ? "start" : "end"} fontSize="20" fontWeight="800" fill="currentColor">{c.name}</text>
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
 
-      <div className="relative max-w-7xl mx-auto px-6">
-
-        {/* Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <span className="block text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-5">
-            {t("edu_label")}
-          </span>
-          <h2 className="text-4xl sm:text-5xl font-bold text-white">
-            {t("edu_title")} <span className="text-gradient">{t("edu_title_accent")}</span>
-          </h2>
-        </motion.div>
-
-        {/* Timeline */}
-        <div className="relative flex flex-col gap-0">
-          <div className="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-indigo-500/40 via-violet-500/20 to-transparent" />
-
-          {education.map((edu, i) => {
-            const degree         = lang === "en" ? (edu.degree_en         ?? edu.degree)         : edu.degree;
-            const specialization = lang === "en" ? (edu.specialization_en ?? edu.specialization) : edu.specialization;
-            const eduHighlights  = lang === "en" ? (edu.highlights_en     ?? edu.highlights)     : edu.highlights;
-
+        <ol ref={ref} className="lg:pt-24">
+          {steps.map((e, i) => {
+            const en = lang === "en";
+            const spec = en ? e.specialization_en ?? e.specialization : e.specialization;
             return (
-              <motion.div
-                key={edu.id}
-                initial={{ opacity: 0, x: -24 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: i * 0.12, ease: EASE }}
-                viewport={{ once: true }}
-                className="relative pl-16 pb-12 last:pb-0"
-              >
-                {/* Dot */}
-                <div
-                  className="absolute left-[18px] top-1 w-4 h-4 rounded-full border-2 border-indigo-500 flex items-center justify-center"
-                  style={{ background: edu.current ? "#6366F1" : "#09091A" }}
-                >
-                  {edu.current && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                </div>
-
-                {/* Card */}
-                <div
-                  className="rounded-2xl border border-[#1E2040] p-6 transition-all duration-300 hover:border-indigo-500/30"
-                  style={{ background: "#09091A" }}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                        style={{ background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.2)" }}
-                      >
-                        <GraduationCap className="w-5 h-5 text-indigo-400" />
-                      </div>
-                      <div>
-                        <h3 className="text-base font-bold text-white leading-tight">{edu.school}</h3>
-                        <p className="text-xs text-indigo-400 font-mono mt-0.5">{edu.period}</p>
-                      </div>
-                    </div>
-                    {edu.current && (
-                      <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        {t("edu_current")}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-sm font-semibold text-slate-200 mb-1">{degree}</p>
-                  {specialization && (
-                    <p className="text-xs text-slate-500 mb-4">
-                      {t("edu_specialization")} {specialization}
-                    </p>
-                  )}
-
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600 mb-4">
-                    <MapPin className="w-3 h-3 text-indigo-400/50 shrink-0" />
-                    {edu.location}
-                  </div>
-
-                  <ul className="flex flex-col gap-2">
-                    {eduHighlights.map((h, j) => (
-                      <li key={j} className="flex items-start gap-2.5 text-xs text-slate-400 leading-relaxed">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400/60 shrink-0 mt-0.5" />
-                        {h}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
+              <li key={e.id} className={cn("border-t border-line py-10 transition-opacity duration-500 lg:py-14", at === i ? "lg:opacity-100" : "lg:opacity-60")}>
+                <p className="text-lg font-semibold text-brand-text">{e.period}</p>
+                <h3 className="display mt-2 text-4xl sm:text-5xl">{e.school}</h3>
+                <p className="mt-4 text-xl font-bold leading-snug">{en ? e.degree_en ?? e.degree : e.degree}</p>
+                {spec && <p className="mt-1 text-muted">{t("edu_specialization")} {spec}</p>}
+                <p className="mt-1 text-muted">{e.location}{e.current && `, ${t("edu_current").toLowerCase()}`}</p>
+                <ul className="mt-6 space-y-2.5">
+                  {(en ? e.highlights_en ?? e.highlights : e.highlights).map((h) => (
+                    <li key={h} className="flex gap-3 leading-relaxed"><i aria-hidden className="mt-2.5 size-2 shrink-0 rounded-full bg-brand" />{h}</li>
+                  ))}
+                </ul>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
     </section>
   );

@@ -23,6 +23,7 @@ export const highlights: Highlight[] = [
     label:       "Expérience Entreprise",
     label_en:    "Work Experience",
     value:       "2 ans",
+    value_en:    "2 years",
     description:    "Missions en grande autonomie dans une startup — projets concrets livrés pour de vrais clients",
     description_en: "High-autonomy missions in a startup — concrete projects delivered to real clients",
     icon: "Briefcase",

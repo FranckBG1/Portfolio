@@ -1,21 +1,23 @@
 # Franck NKOMA — Personal Portfolio
 
-Personal portfolio of Franck Brondon Bayema, junior full-stack software engineer based in Paris. Built to present my work, technical stack, and background to engineering teams and recruiters.
+Personal portfolio of Franck Nkoma Bayema, full-stack software engineer based in Poitiers, open to permanent and fixed-term roles anywhere in France. Built to present my work, technical stack, and background to clients, engineering teams and recruiters.
 
 ## Stack
 
 - **Framework:** Next.js 16 (App Router)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
-- **Animations:** Framer Motion
+- **Animations:** Framer Motion, CSS scroll-driven animations, View Transitions API
+- **Theme:** light and dark, all colors defined at the top of `app/globals.css`
 - **Deployment:** Docker / Docker Compose
 
 ## Sections
 
-- **Hero** — Introduction, role, and call to action
+- **Hero** — Pitch, call to action, and a demo site that builds itself for the chosen project type
 - **About** — Background, strengths, and positioning
 - **Stack** — Technologies grouped by domain
-- **Projects** — Four selected projects with context, contribution, and result
+- **Projects** — Four spotlight projects (`SPOTLIGHT` in `components/sections/Projects.tsx`), the others in a list
+- **Certifications** and **Education**
 - **Highlights** — Key capabilities and focus areas
 - **News & Events** — Meetups, hackathons, and milestones
 - **Contact** — Email, LinkedIn, GitHub
@@ -47,11 +49,14 @@ npm run dev
 │   └── globals.css
 ├── components/
 │   ├── layout/             # Navbar, Footer
+│   ├── hero/               # Self-building demo site
+│   ├── projects/           # Project dialog and illustration
 │   ├── sections/           # One component per page section
 │   └── ui/                 # Reusable UI atoms
 ├── data/                   # Static content (projects, stack, events)
-├── hooks/                  # useActiveSection, useScrollReveal
-├── lib/                    # Utility functions
+├── context/                # Language and project choice
+├── hooks/                  # useActiveSection, useReducedMotion
+├── lib/                    # Translations, contact details, media helpers
 ├── public/                 # Static assets and event photos
 └── types/                  # Shared TypeScript types
 ```
@@ -63,7 +68,10 @@ All content is stored in `data/` as plain TypeScript files — no CMS or databas
 | File | What it controls |
 |------|-----------------|
 | `data/projects.ts` | Featured projects |
-| `data/stack.ts` | Tech stack groups |
+| `data/stack.ts` | Tech stack, in four steps |
+| `data/tech-icons.ts` | Tech icons and highlighted techs |
+| `lib/contact.ts` | Email, phone, links, CV files |
+| `lib/i18n.ts` | All French and English texts |
 | `data/highlights.ts` | Key metrics and strength tags |
 | `data/news.ts` | Events and milestones |
 

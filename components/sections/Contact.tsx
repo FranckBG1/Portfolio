@@ -1,132 +1,91 @@
 "use client";
-import { motion } from "framer-motion";
-import { Mail, LucideGithub, LucideLinkedin, MapPin, ArrowUpRight, Phone } from "lucide-react";
-import { EASE } from "@/lib/utils";
+import { useRef, type PointerEvent, type ReactNode } from "react";
+import { motion, useSpring } from "framer-motion";
+import { ArrowUpRight, LucideGithub, LucideLinkedin, Mail, Phone } from "lucide-react";
+import { SITE_KINDS, useProjectChoice, type Choice } from "@/context/ProjectChoiceContext";
+import { EMAIL, GITHUB, LINKEDIN, PHONE } from "@/lib/contact";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
-import { useT, getTArray } from "@/lib/i18n";
+import { getTArray, useT } from "@/lib/i18n";
 
-const EMAIL = "franckbayema2@gmail.com";
+const OPTIONS = [...SITE_KINDS, "poste"] as const;
+
+/* L'email se pré-remplit selon le choix du visiteur */
+function mailto(choice: Choice, label: string | null, en: boolean) {
+  const job = choice === "poste";
+  const subject = label ?? (en ? "Getting in touch" : "Prise de contact");
+  const lines = job
+    ? en ? ["Hello Franck,", "", "Company:", "Role and type of contract:", "Location:", "Start date:"]
+         : ["Bonjour Franck,", "", "Entreprise :", "Poste et type de contrat :", "Lieu :", "Date de début :"]
+    : en ? ["Hello Franck,", "", "My business:", "What I need:", "Desired deadline:"]
+         : ["Bonjour Franck,", "", "Mon activité :", "Ce dont j’ai besoin :", "Délai souhaité :"];
+  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\r\n"))}`;
+}
+
+/* Bouton attiré par le pointeur */
+function Magnetic({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useSpring(0, { stiffness: 200, damping: 14 }), y = useSpring(0, { stiffness: 200, damping: 14 });
+  const move = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    x.set((e.clientX - (r.left + r.width / 2)) * 0.3); y.set((e.clientY - (r.top + r.height / 2)) * 0.3);
+  };
+  return <div ref={ref} className="-m-6 w-fit p-6" onPointerMove={move} onPointerLeave={() => { x.set(0); y.set(0); }}><motion.div style={{ x, y }}>{children}</motion.div></div>;
+}
 
 export function Contact() {
   const { lang } = useLanguage();
-  const t        = useT(lang);
-  const chips    = getTArray(lang, "contact_chips");
-
+  const t = useT(lang);
+  const { choice, setChoice } = useProjectChoice();
+  const label = choice ? t(`kind_${choice}`) : null;
   const links = [
-    { Icon: Mail,     label: lang === "fr" ? "Email"     : "Email",     display: EMAIL,               href: `mailto:${EMAIL}` },
-    { Icon: LucideLinkedin, label: "LinkedIn",                             display: "franck-nkoma",       href: "https://linkedin.com/in/franck-nkoma" },
-    { Icon: LucideGithub,  label: "GitHub",                               display: "FranckBG1",          href: "https://github.com/FranckBG1" },
-    { Icon: Phone,    label: lang === "fr" ? "Téléphone" : "Phone",       display: "07 80 60 72 69",    href: "tel:+33780607269" },
+    { Icon: Mail, label: "Email", text: EMAIL, href: `mailto:${EMAIL}` },
+    { Icon: Phone, label: t("phone"), text: PHONE.display, href: PHONE.href },
+    { Icon: LucideLinkedin, label: "LinkedIn", text: "franck-nkoma", href: LINKEDIN },
+    { Icon: LucideGithub, label: "GitHub", text: "FranckBG1", href: GITHUB },
   ];
 
   return (
-    <section id="contact" className="relative py-32 md:py-44 overflow-hidden">
-      <div
-        aria-hidden
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[160px] pointer-events-none"
-        style={{ background: "rgba(99,102,241,0.05)" }}
-      />
+    <section id="contact" className="px-3 sm:px-5">
+      <div className="mx-auto max-w-[1400px] rounded-[32px] bg-brand py-14 text-on-brand sm:py-20 lg:py-24 [&_:focus-visible]:outline-on-brand">
+        <div className="wrap">
+          <h2 className="display text-[clamp(2rem,9.2vw,7.2rem)]">
+            {[t("contact_title1"), t("contact_title2"), t("contact_title3")].map((l) => <span key={l} className="block">{l}</span>)}
+          </h2>
 
-      <div className="relative max-w-8xl mx-auto px-6">
-
-        <motion.span
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: EASE }}
-          viewport={{ once: true }}
-          className="block text-center text-xs font-mono font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-12"
-        >
-          {t("contact_label")}
-        </motion.span>
-
-        <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-start">
-
-          {/* LEFT — headline */}
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, ease: EASE, delay: 0.05 }}
-            viewport={{ once: true }}
-            className="flex flex-col gap-6"
-          >
-            <h2 className="text-5xl sm:text-6xl font-black text-white leading-[0.92] tracking-tight">
-              {t("contact_title1")}<br />
-              <span className="text-gradient">{t("contact_title2")}</span><br />
-              {t("contact_title3")}
-            </h2>
-
-            <p className="text-slate-500 leading-relaxed max-w-sm">
-              {t("contact_desc")}
-            </p>
-
-            <div className="flex flex-wrap gap-2 text-xs font-mono">
-              {chips.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/5 text-indigo-400"
-                >
-                  {tag}
-                </span>
-              ))}
+          <div className="mt-12 grid gap-14 lg:mt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
+            <div>
+              <p className="max-w-[52ch] text-xl font-medium leading-relaxed">{t("contact_desc")}</p>
+              <p className="mt-8 font-bold" id="contact-pick">{t("contact_pick")}</p>
+              <div role="group" aria-labelledby="contact-pick" className="mt-3 flex flex-wrap gap-2">
+                {OPTIONS.map((o) => (
+                  <button key={o} aria-pressed={choice === o} onClick={() => setChoice(o)}
+                    className={cn("h-12 rounded-full border-2 border-on-brand px-5 font-bold transition-colors", choice === o ? "bg-on-brand text-brand" : "hover:bg-on-brand/10")}>
+                    {t(`kind_${o}`)}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-9">
+                <Magnetic><a href={mailto(choice, label, lang === "en")} className="btn min-h-16 bg-on-brand px-8 text-lg text-brand">{t("contact_prepare")} <ArrowUpRight className="size-5" /></a></Magnetic>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <MapPin className="w-3.5 h-3.5 text-indigo-400/60 shrink-0" />
-              {t("contact_location")}
+            <div>
+              <ul className="border-t-2 border-on-brand">
+                {links.map(({ Icon, label: l, text, href }) => (
+                  <li key={l} className="border-b-2 border-on-brand">
+                    <a href={href} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className="group flex items-center gap-4 py-4">
+                      <Icon className="size-5 shrink-0" />
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{l}</span><span className="block truncate text-lg font-bold">{text}</span></span>
+                      <ArrowUpRight className="size-5 shrink-0 transition-transform duration-500 ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 font-bold">{getTArray(lang, "contact_chips").join(", ")}</p>
             </div>
-          </motion.div>
-
-          {/* RIGHT — contact links */}
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, ease: EASE, delay: 0.12 }}
-            viewport={{ once: true }}
-            className="flex flex-col gap-3"
-          >
-            {links.map(({ Icon, label, display, href }, i) => (
-              <motion.a
-                key={label}
-                href={href}
-                target={label === "LinkedIn" || label === "GitHub" ? "_blank" : undefined}
-                rel={label === "LinkedIn" || label === "GitHub" ? "noopener noreferrer" : undefined}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: EASE, delay: 0.18 + i * 0.08 }}
-                viewport={{ once: true }}
-                className="group flex items-center gap-4 px-5 py-4 rounded-2xl border border-[#1E2040] hover:border-indigo-500/35 hover:bg-indigo-500/4 transition-all duration-250"
-                style={{ background: "rgba(9,9,26,0.6)" }}
-              >
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                  style={{ background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.18)" }}
-                >
-                  <Icon className="w-4 h-4 text-indigo-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[10px] text-slate-600 font-mono tracking-widest uppercase mb-0.5">{label}</p>
-                  <p className="text-sm font-medium text-slate-300 group-hover:text-white transition-colors duration-200 truncate">
-                    {display}
-                  </p>
-                </div>
-                <ArrowUpRight className="w-4 h-4 text-slate-700 group-hover:text-indigo-400 shrink-0 transition-colors duration-200" />
-              </motion.a>
-            ))}
-
-            <motion.a
-              href={`mailto:${EMAIL}`}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: EASE, delay: 0.5 }}
-              viewport={{ once: true }}
-              className="mt-2 flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-semibold text-sm text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(99,102,241,0.45)]"
-              style={{ background: "linear-gradient(135deg,#6366F1,#8B5CF6)" }}
-            >
-              <Mail className="w-4 h-4" />
-              {t("contact_cta")}
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </motion.a>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

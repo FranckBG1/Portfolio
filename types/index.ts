@@ -14,21 +14,17 @@ export interface Project {
   demoUrl?: string;
   videoUrl?: string;
   githubUrl?: string;
-  previewImage?: string;
+  coverIndex?: number;   /* capture à afficher en couverture (index dans screenshots) */
   featured: boolean;
   category: "web" | "mobile" | "backend" | "ai";
 }
 
-export interface TechGroup {
-  label: string;
-  icon: string;
-  technologies: string[];
-}
 
 export interface Highlight {
   label: string;
   label_en?: string;
   value: string | number;
+  value_en?: string;
   suffix?: string;
   description: string;
   description_en?: string;
