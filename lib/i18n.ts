@@ -15,7 +15,7 @@ const translations = {
 
     /* ── Hero ── */
     hero_role:      "Ingénieur full-stack",
-    hero_tagline:   "Ingénieur diplômé de l’ESIGELEC, je conçois, développe et mets en ligne des sites web, des applications mobiles et des APIs, sur le cloud ou sur vos serveurs.",
+    hero_tagline:   "On le fait ensemble : on échange, on comprend votre besoin, puis je conçois, développe et mets en ligne votre site web, votre application mobile ou votre API.",
     hero_available: "Disponible immédiatement",
 
     /* ── About ── */
@@ -80,7 +80,7 @@ const translations = {
     /* ── Refonte : clés ajoutées ── */
     nav_theme:        "Changer de thème clair ou sombre",
     nav_menu:         "Menu",
-    hero_h1:          "Vous avez|l’idée.|Je construis|le site.",
+    hero_h1:          "Vous avez|l’idée.|Je construis|l’application.",
     hero_cta:         "Parlons de votre projet",
     hero_cta2:        "Voir mes projets",
     hero_pick:        "Vous avez en tête…",
@@ -128,7 +128,7 @@ const translations = {
 
     /* ── Hero ── */
     hero_role:      "Full-stack software engineer",
-    hero_tagline:   "ESIGELEC engineering graduate. I design, build and launch websites, mobile apps and APIs, in the cloud or on your own servers.",
+    hero_tagline:   "We do it together: we talk, we get to the bottom of what you need, then I design, build and launch your website, mobile app or API.",
     hero_available: "Available immediately",
 
     /* ── About ── */
@@ -193,7 +193,7 @@ const translations = {
     /* ── Redesign: added keys ── */
     nav_theme:        "Switch between light and dark theme",
     nav_menu:         "Menu",
-    hero_h1:          "You bring|the idea.|I build|the website.",
+    hero_h1:          "You bring|the idea.|I build|the app.",
     hero_cta:         "Let’s talk about your project",
     hero_cta2:        "See my projects",
     hero_pick:        "You have in mind…",

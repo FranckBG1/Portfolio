@@ -9,6 +9,10 @@ export const TECH_ICONS: Record<string, string> = {
   HTML:          "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
   CSS:           "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
   Angular:       "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/angularjs/angularjs-original.svg",
+  "C++":         "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
+  React:         "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
+  "Next.js":     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg",
+  JMeter:        "https://cdn.simpleicons.org/apachejmeter/D22128",
   "Spring Boot": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/spring/spring-original.svg",
   Flask:         "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flask/flask-original.svg",
   "Node.js":     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
@@ -38,7 +42,8 @@ export const TECH_ICONS: Record<string, string> = {
 
 /* Technos pratiquées au quotidien (mises en avant) */
 export const MASTERED = new Set([
-  "Java", "Python", "AWS", "Flask", "Flutter", "Dart",
+  "Java", "Python", "AWS", "Google Cloud", "Flask", "Flutter", "Dart",
   "Angular", "Spring Boot", "Git", "SQL", "Vertex AI", "REST APIs",
   "Docker", "HTML", "CSS", "JavaScript",
+  "React", "Next.js", "PostgreSQL", "JMeter",
 ]);
